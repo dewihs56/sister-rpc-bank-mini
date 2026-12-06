@@ -97,23 +97,6 @@ Kebutuhan: **Python 3.8+** dan **PHP 8.0+** (XAMPP/Laragon juga bisa). Tidak per
    Contoh hasil (100 nasabah, 40 detik): 6.591 request, 0% gagal, rata-rata 3 ms, ±146 request/detik,
    total saldo = setor − tarik → **KONSISTEN**.
 
-## Skenario demo untuk presentasi
-
-1. Admin membuka **Pusat Pemantauan**, lalu jalankan simulator 100 nasabah. Dashboard menunjukkan nasabah
-   aktif, transaksi terbaru, grafik beban RPC per detik, dan cek konsistensi yang tetap hijau.
-2. Login sebagai nasabah, buka **Simulasi RPC**, pilih kombinasi, klik *Simpan pengaturan*, lalu *Jalankan rekening.setor* (Rp10.000):
-
-| Semantik | Simulasi | Hasil yang terlihat |
-|---|---|---|
-| maybe | lose_request_once | Gagal, saldo tidak berubah (prosedur 0×) |
-| maybe | lose_reply_once | Client melihat gagal, padahal saldo naik (prosedur 1×, client tidak tahu) |
-| at-least-once | lose_request_once | Benar, saldo naik sekali (retransmission menolong) |
-| **at-least-once** | **lose_reply_once** | **Saldo naik Rp20.000, prosedur jalan 2×!** Mutasi ganda ditandai di halaman Rekening, dan Pusat Pemantauan menampilkan peringatan "transaksi ganda" |
-| at-most-once | lose_reply_once | Benar, percobaan ke-2 dijawab dari reply cache (DUPLIKAT DIFILTER) |
-
-Tabel log server menampilkan setiap kedatangan pesan: DIEKSEKUSI, REQUEST HILANG, REPLY HILANG, DUPLIKAT DIFILTER.
-Selama simulasi kegagalan aktif, setiap prosedur `rekening.*` kehilangan pesan pertamanya, jadi halaman terasa lambat ±1,5 detik (efek timeout). Kembalikan ke `normal` setelah demo. Simulator juga bisa dijalankan dengan `--semantik at-least-once` saat `lose_reply_once` aktif untuk menunjukkan transaksi ganda dalam skala besar.
-
 ## REST API
 
 Dokumentasi lengkap beserta API key ada di menu **API**. Contoh:
